@@ -1,0 +1,44 @@
+.gov-header {
+  background-color: #0b2bd4;
+  color: white;
+  height: 70px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Left section */
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.gov-logo {
+  width: 80px;
+  height: 80px;
+  margin-right: 10px;
+  
+}
+
+.gov-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Right section */
+.portal-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.footer {
+  background-color: #0b2bd4;
+  color: white;
+  text-align: center;
+  padding: 12px 0;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  font-size: 14px;
+}
