@@ -1,5 +1,4 @@
 import React from "react";
-import Footer from "../Common/Footer";
 
 const UserSidebar = ({ setActive }) => {
   return (

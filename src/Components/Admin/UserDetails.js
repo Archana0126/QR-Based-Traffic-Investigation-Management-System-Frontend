@@ -17,7 +17,7 @@ const UserDetails = () => {
   const [showUserDocsModal, setShowUserDocsModal] = useState(false);
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [deleteTargetId] = useState(null);
 
   useEffect(() => {
     fetchUsers();

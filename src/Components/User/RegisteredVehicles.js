@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Footer from "../Common/Footer";
+
 import { api } from "../../utils/api";
 
 const RegisteredVehicles = () => {
