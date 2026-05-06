@@ -95,7 +95,7 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
   useEffect(() => {
     if (!user?.id) return;
     fetchVehicles();
-  }, [user?.id]);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchVehicles = async () => {
     setVehiclesLoading(true);
