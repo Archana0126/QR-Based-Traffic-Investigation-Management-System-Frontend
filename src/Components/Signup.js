@@ -1,23 +1,36 @@
 import React, { useState } from "react";
 import Header from "./Common/Header";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 export default function Signup() {
+  const [fullname, setFullname] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [mobno, setMobno] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const SubmitHandler = (e) => {
+  const SubmitHandler = async (e) => {
     e.preventDefault();
 
-    // Manual validation
-    if (username && email && password) {
+     const userData = {
+      fullname: fullname,
+      username: username,
+      email: email,
+      mobNo: mobno,
+      password: password,
+      
+    };
+ 
+    console.log(userData)
+    try {
+      await axios.post("http://localhost:8080/api/users/signup", userData);
       alert("Signup Successful!");
       navigate("/");
-    } else {
-      alert("Please fill all fields");
+    } catch (error) {
+      alert("Signup Failed!");
+      console.error(error);
     }
   };
 
@@ -32,7 +45,14 @@ export default function Signup() {
             <input
               type="text"
               className="form-control mb-3"
-              placeholder="Username"
+              placeholder="Enter Full Name"
+              onChange={(e) => setFullname(e.target.value)}
+              required
+            />
+            <input
+              type="text"
+              className="form-control mb-3"
+              placeholder="Enter Username"
               onChange={(e) => setUsername(e.target.value)}
               required
             />
@@ -40,7 +60,7 @@ export default function Signup() {
             <input
               type="email"
               className="form-control mb-3"
-              placeholder="Email"
+              placeholder="Enter Email"
               onChange={(e) => setEmail(e.target.value)}
               required
             />
@@ -48,7 +68,7 @@ export default function Signup() {
             <input
               type="tel"
               className="form-control mb-4"
-              placeholder="Mobile Number"
+              placeholder="Enter Mobile Number"
               maxLength="10"
               onChange={(e) => setMobno(e.target.value)}
               required
@@ -57,7 +77,7 @@ export default function Signup() {
             <input
               type="password"
               className="form-control mb-3"
-              placeholder="Password"
+              placeholder="Set Password"
               onChange={(e) => setPassword(e.target.value)}
               required
             />

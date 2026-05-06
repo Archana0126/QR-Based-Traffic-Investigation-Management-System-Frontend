@@ -16,12 +16,7 @@ function Header() {
           </span>
         </div>
       </header>
-      <footer class="footer">
-        <p>
-          © 2026 Traffic Investigation & Notification System. All Rights
-          Reserved.
-        </p>
-      </footer>
+      
     </>
   );
 }

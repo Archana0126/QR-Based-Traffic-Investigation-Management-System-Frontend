@@ -1,0 +1,14 @@
+.footer {
+  width: 100%;
+  background-color: #0b2bd4;
+  color: white;
+  padding: 12px 20px;
+  font-size: 14px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  position: fixed;
+  left: 0;
+}
