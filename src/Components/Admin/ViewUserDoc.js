@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 
 const parseDocData = (byteArray) => {
   if (!byteArray) return null;
@@ -77,7 +77,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
   const [vehiclesError, setVehiclesError] = useState("");
   const [activeTab, setActiveTab] = useState("documents");
 
-  // Confirm popup state
   const [confirmPopup, setConfirmPopup] = useState({
     show: false,
     docId: null,
@@ -85,19 +84,14 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
     userId: null,
   });
 
-  // QR code modal state
   const [qrModal, setQrModal] = useState({
     show: false,
     qrBase64: null,
     docId: null,
   });
 
-  useEffect(() => {
-    if (!user?.id) return;
-    fetchVehicles();
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const fetchVehicles = async () => {
+  // ✅ useCallback so useEffect dependency is satisfied
+  const fetchVehicles = useCallback(async () => {
     setVehiclesLoading(true);
     setVehiclesError("");
     try {
@@ -117,14 +111,18 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
     } finally {
       setVehiclesLoading(false);
     }
-  };
+  }, [user.id]);
 
-  // ✅ Show confirm popup before approve/reject
+  // ✅ Now fetchVehicles is stable — no eslint warning
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchVehicles();
+  }, [user?.id, fetchVehicles]);
+
   const handleStatusClick = (docId, newStatus) => {
     setConfirmPopup({ show: true, docId, newStatus, userId: user.id });
   };
 
-  // ✅ Confirmed — call backend
   const handleConfirmStatus = async () => {
     const { docId, newStatus, userId } = confirmPopup;
     setConfirmPopup({
@@ -135,7 +133,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
     });
 
     try {
-      // Send userId only for APPROVED so backend can generate QR
       const url =
         newStatus === "APPROVED"
           ? `http://localhost:8080/api/admin/documents/${docId}/status?status=${newStatus}&userId=${userId}`
@@ -148,11 +145,8 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
       if (!response.ok) throw new Error("Status update failed");
 
       const result = await response.json();
-
-      // Update parent state
       onDocStatusUpdate(docId, newStatus);
 
-      // ✅ Show QR code modal if approved and QR was returned
       if (newStatus === "APPROVED" && result.qrCode) {
         setQrModal({ show: true, qrBase64: result.qrCode, docId });
       }
@@ -161,7 +155,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
     }
   };
 
-  // ✅ Download QR code as PNG
   const downloadQR = () => {
     const link = document.createElement("a");
     link.href = `data:image/png;base64,${qrModal.qrBase64}`;
@@ -444,7 +437,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                               border: "1px solid #EEF1F5",
                             }}
                           >
-                            {/* Doc header */}
                             <div className="d-flex align-items-center justify-content-between mb-3">
                               <div className="d-flex align-items-center gap-2">
                                 <span
@@ -473,7 +465,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                                 >
                                   {doc.status}
                                 </span>
-                                {/* ✅ Show QR button if already approved and QR exists */}
                                 {doc.status === "APPROVED" && doc.qrCode && (
                                   <button
                                     className="btn btn-sm btn-outline-primary"
@@ -492,7 +483,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                               </div>
                             </div>
 
-                            {/* Document thumbnails */}
                             <div className="row g-2 mb-3">
                               {renderDocCell(
                                 "🪪 Driving License",
@@ -508,7 +498,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                               {renderDocCell("💨 PUC Certificate", doc.puc)}
                             </div>
 
-                            {/* ✅ Approve / Reject with confirm popup */}
                             <div className="d-flex gap-2 align-items-center">
                               {doc.status !== "APPROVED" && (
                                 <button
@@ -680,7 +669,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
           <div className="modal-dialog modal-dialog-centered modal-sm">
             <div className="modal-content border-0 shadow-lg rounded-4">
               <div className="modal-body text-center py-4 px-4">
-                {/* Icon */}
                 <div
                   style={{
                     width: 64,
@@ -699,7 +687,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                 >
                   {confirmPopup.newStatus === "APPROVED" ? "✅" : "❌"}
                 </div>
-
                 <h6 className="fw-bold mb-1" style={{ fontSize: 16 }}>
                   {confirmPopup.newStatus === "APPROVED"
                     ? "Approve Documents?"
@@ -707,13 +694,12 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                 </h6>
                 <p className="text-muted mb-1" style={{ fontSize: 13 }}>
                   {confirmPopup.newStatus === "APPROVED"
-                    ? "This will approve the documents and generate a QR code with all user, vehicle and document details."
+                    ? "This will approve the documents and generate a QR code."
                     : "This will reject the submitted documents. The user will need to re-upload."}
                 </p>
                 <p style={{ fontSize: 12, color: "#888" }}>
                   Application #{confirmPopup.docId} — {user.fullname}
                 </p>
-
                 <div className="d-flex gap-2 justify-content-center mt-3">
                   <button
                     className="btn btn-outline-secondary btn-sm px-4"
@@ -756,7 +742,6 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content border-0 shadow-lg rounded-4">
               <div className="modal-body text-center py-4 px-4">
-                {/* Success header */}
                 <div
                   style={{
                     width: 56,
@@ -772,15 +757,12 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                 >
                   ✅
                 </div>
-
                 <h6 className="fw-bold mb-1" style={{ color: "#3B6D11" }}>
                   Documents Approved!
                 </h6>
                 <p className="text-muted mb-3" style={{ fontSize: 13 }}>
                   QR code generated for <strong>{user.fullname}</strong>
                 </p>
-
-                {/* QR Code image */}
                 <div
                   style={{
                     background: "#fff",
@@ -797,12 +779,9 @@ const ViewUserDoc = ({ user, docs, onClose, onDocStatusUpdate }) => {
                     style={{ width: 220, height: 220, display: "block" }}
                   />
                 </div>
-
                 <p style={{ fontSize: 11, color: "#888", marginBottom: 16 }}>
                   Scan this QR code to view user, vehicle &amp; document details
                 </p>
-
-                {/* Action buttons */}
                 <div className="d-flex gap-2 justify-content-center">
                   <button
                     className="btn btn-primary btn-sm px-4"
